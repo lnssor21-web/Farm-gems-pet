@@ -1,0 +1,140 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CoinFarmerGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Toggle Button
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "ToggleBtn"
+toggleBtn.Size = UDim2.new(0, 60, 0, 60)
+toggleBtn.Position = UDim2.new(0.05, 0, 0.05, 0)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.TextSize = 20
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.Text = "FARM"
+toggleBtn.Parent = screenGui
+
+-- Main Panel
+local mainPanel = Instance.new("Frame")
+mainPanel.Name = "MainPanel"
+mainPanel.Size = UDim2.new(0, 300, 0, 250)
+mainPanel.Position = UDim2.new(0.2, 0, 0.2, 0)
+mainPanel.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+mainPanel.Visible = false
+mainPanel.Parent = screenGui
+
+-- Title
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Size = UDim2.new(1, 0, 0, 40)
+titleLabel.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 14
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.Text = "COIN FARMER"
+titleLabel.Parent = mainPanel
+
+-- Close Button
+local closeBtn = Instance.new("TextButton")
+closeBtn.Name = "CloseBtn"
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -35, 0, 5)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeBtn.TextSize = 14
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.Text = "X"
+closeBtn.Parent = mainPanel
+
+-- Start Button
+local startBtn = Instance.new("TextButton")
+startBtn.Name = "StartBtn"
+startBtn.Size = UDim2.new(0.8, 0, 0, 50)
+startBtn.Position = UDim2.new(0.1, 0, 0.2, 0)
+startBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+startBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+startBtn.TextSize = 14
+startBtn.Font = Enum.Font.GothamBold
+startBtn.Text = "START FARMING"
+startBtn.Parent = mainPanel
+
+-- Stop Button
+local stopBtn = Instance.new("TextButton")
+stopBtn.Name = "StopBtn"
+stopBtn.Size = UDim2.new(0.8, 0, 0, 50)
+stopBtn.Position = UDim2.new(0.1, 0, 0.5, 0)
+stopBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+stopBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+stopBtn.TextSize = 14
+stopBtn.Font = Enum.Font.GothamBold
+stopBtn.Text = "STOP FARMING"
+stopBtn.Parent = mainPanel
+
+local farming = false
+
+local function findCoin()
+  local workspace = game:GetService("Workspace")
+  local coins = workspace:FindFirstChild("Coins") or workspace
+
+  for _, part in pairs(coins:GetDescendants()) do
+    if part.Name == "Coin" and part:IsA("BasePart") then
+      return part
+    end
+  end
+
+  return nil
+end
+
+local function farmCoin()
+  while farming do
+    local coin = findCoin()
+
+    if coin and coin.Parent then
+      humanoidRootPart.CFrame = coin.CFrame + Vector3.new(0, 5, 0)
+
+      local coinConnection
+      coinConnection = coin.Destroying:Connect(function()
+        coinConnection:Disconnect()
+        print("Coin destroyed, finding next coin...")
+        wait(0.5)
+      end)
+
+      wait(1)
+    else
+      print("No coin found, waiting...")
+      wait(1)
+    end
+  end
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+  mainPanel.Visible = not mainPanel.Visible
+end)
+
+closeBtn.MouseButton1Click:Connect(function()
+  mainPanel.Visible = false
+end)
+
+startBtn.MouseButton1Click:Connect(function()
+  farming = true
+  print("Farming started")
+  farmCoin()
+end)
+
+stopBtn.MouseButton1Click:Connect(function()
+  farming = false
+  print("Farming stopped")
+end)
+
+player.CharacterAdded:Connect(function(newCharacter)
+  character = newCharacter
+  humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+end)
+
+print("Coin Farmer loaded! Click the FARM button to open GUI")
